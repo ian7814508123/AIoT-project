@@ -1,0 +1,94 @@
+site_id: c22_aquaculture
+display_name: "魚塭 C22（專家系統）"
+csv_filename: "專家系統.csv"
+timezone: "+08:00"
+calibration_end_timestamp: "2026-08-10T23:00:00+08:00"
+min_calibration_days: 14
+has_tmr: true
+tmr_groups:
+  DO:
+    - "DO1 即時值"
+    - "DO2 即時值"
+    - "DO3 即時值"
+  pH:
+    - "pH1 即時值"
+    - "pH2 即時值"
+    - "pH3 即時值"
+  ORP:
+    - "ORP1 即時值"
+    - "ORP2 即時值"
+    - "ORP3 即時值"
+  SC:
+    - "SC1 即時值"
+    - "SC2 即時值"
+    - "SC3 即時值"
+channels:
+  - name: "DO1 即時值"
+    min_value: 0.0
+    max_value: 25.0
+    scale_floor: 0.05
+  - name: "DO2 即時值"
+    min_value: 0.0
+    max_value: 25.0
+    scale_floor: 0.05
+  - name: "DO3 即時值"
+    min_value: 0.0
+    max_value: 25.0
+    scale_floor: 0.05
+  - name: "DO1水溫"
+    min_value: 0.0
+    max_value: 50.0
+    scale_floor: 0.1
+  - name: "pH1 即時值"
+    min_value: 0.0
+    max_value: 14.0
+    scale_floor: 0.02
+  - name: "pH2 即時值"
+    min_value: 0.0
+    max_value: 14.0
+    scale_floor: 0.02
+  - name: "pH3 即時值"
+    min_value: 0.0
+    max_value: 14.0
+    scale_floor: 0.02
+  - name: "ORP1 即時值"
+    scale_floor: 1.0
+  - name: "ORP2 即時值"
+    scale_floor: 1.0
+  - name: "ORP3 即時值"
+    scale_floor: 1.0
+  - name: "SC1 即時值"
+    min_value: 0.0
+    scale_floor: 0.05
+  - name: "SC2 即時值"
+    min_value: 0.0
+    scale_floor: 0.05
+  - name: "SC3 即時值"
+    min_value: 0.0
+    scale_floor: 0.05
+  - name: "OA4 溫度"
+    min_value: 0.0
+    max_value: 55.0
+    scale_floor: 0.1
+  - name: "OA4 濕度"
+    min_value: 0.0
+    max_value: 100.0
+    scale_floor: 0.5
+  - name: "CPM 系統總和功率"
+    min_value: 0.0
+    scale_floor: 5.0
+window_hours: 168
+min_valid_samples_seasonal: 4
+min_valid_samples_mad: 24
+freeze_min_hours: 12
+tmr_k_outlier: 4.0
+tmr_k_agree: 2.5
+tmr_persist_hours: 3
+scale_floor: 0.001
+warmup_hours: 2
+warmup_z_threshold: 5.0
+alarm_budget_per_week: 2.0
+cooldown_hours: 12
+unverified_assumptions:
+  - "SC1~3 物理單位（鹽度 ppt 或電導度 mS/cm）尚未取得儀器規格書確認"
+  - "CPM 水車功率降載無法區分人工節電排程與馬達異常跳脫，列為待確認假設"

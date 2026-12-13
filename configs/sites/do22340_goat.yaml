@@ -1,0 +1,47 @@
+site_id: do22340_goat
+display_name: "智慧畜牧羊舍（DO22340）"
+csv_filename: "羊舍.csv"
+timezone: "+08:00"
+calibration_end_timestamp: "2026-07-29T23:00:00+08:00"
+min_calibration_days: 14
+has_tmr: false
+channels:
+  - name: "ID4-溫度"
+    min_value: 0.0
+    max_value: 55.0
+    scale_floor: 0.1
+  - name: "ID4-濕度"
+    min_value: 0.0
+    max_value: 100.0
+    scale_floor: 0.5
+  - name: "ID4-CO2"
+    min_value: 0.0
+    scale_floor: 10.0
+  - name: "成羊區平均溫度"
+    min_value: 0.0
+    max_value: 55.0
+    scale_floor: 0.1
+  - name: "成羊區平均濕度"
+    min_value: 0.0
+    max_value: 100.0
+    scale_floor: 0.5
+  - name: "成羊區THI"
+    min_value: 0.0
+    max_value: 120.0
+    scale_floor: 0.2
+  - name: "仔羊區THI"
+    min_value: 0.0
+    max_value: 120.0
+    scale_floor: 0.2
+window_hours: 168
+min_valid_samples_seasonal: 4
+min_valid_samples_mad: 24
+freeze_min_hours: 12
+scale_floor: 0.001
+warmup_hours: 2
+warmup_z_threshold: 5.0
+alarm_budget_per_week: 2.0
+cooldown_hours: 12
+unverified_assumptions:
+  - "帆布張/收欄位之數值 2 與 4 尚未取得 PLC 手冊確認意義（可能為小時累計觸發次數），本階段不判定為馬達互鎖硬故障"
+  - "資料總跨度僅 36.3 天，屬短期環境感測監控驗證"

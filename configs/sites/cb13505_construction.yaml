@@ -1,0 +1,41 @@
+site_id: cb13505_construction
+display_name: "營建工地微氣候（CB13505）"
+csv_filename: "工地微氣候.csv"
+timezone: "+08:00"
+calibration_end_timestamp: "2026-02-25T23:00:00+08:00"
+min_calibration_days: 14
+has_tmr: false
+channels:
+  - name: "溫度"
+    min_value: 0.0
+    max_value: 55.0
+    scale_floor: 0.1
+  - name: "濕度"
+    min_value: 0.0
+    max_value: 100.0
+    scale_floor: 0.5
+  - name: "PM2.5"
+    min_value: 0.0
+    scale_floor: 0.5
+  - name: "PM10"
+    min_value: 0.0
+    saturation_value: 1200.0
+    scale_floor: 1.0
+  - name: "噪音"
+    min_value: 0.0
+    max_value: 140.0
+    scale_floor: 0.5
+  - name: "風速"
+    min_value: 0.0
+    scale_floor: 0.1
+window_hours: 168
+min_valid_samples_seasonal: 4
+min_valid_samples_mad: 24
+freeze_min_hours: 12
+scale_floor: 0.001
+warmup_hours: 2
+warmup_z_threshold: 5.0
+alarm_budget_per_week: 2.0
+cooldown_hours: 12
+unverified_assumptions:
+  - "僅含環境空品與噪音感測欄位，無施工機具遙測；表頭上方 HH=4 / HI=3 元資料列已自動抽離"

@@ -1,0 +1,58 @@
+site_id: yc1_north
+display_name: "育成一廠北側（硬體遙測站）"
+csv_filename: "育成北側.csv"
+timezone: "+08:00"
+calibration_end_timestamp: "2026-07-26T23:00:00+08:00"
+min_calibration_days: 14
+has_tmr: false
+skip_benchmark: true
+telemetry_reboot_channel: "開機次數(次)"
+telemetry_uptime_channel: "運轉時間(秒)"
+spatial_peers:
+  - peer_site_id: yc1_factory
+    csv_filename: "育成一厰.csv"
+    channel_map:
+      溫度: "TEMP"
+      濕度: "RH"
+      PM2.5: "PM2.5"
+      PM10: "PM10"
+channels:
+  - name: "溫度"
+    min_value: 0.0
+    max_value: 55.0
+    scale_floor: 0.1
+  - name: "濕度"
+    min_value: 0.0
+    max_value: 100.0
+    scale_floor: 0.5
+  - name: "PM2.5"
+    min_value: 0.0
+    scale_floor: 0.5
+  - name: "PM10"
+    min_value: 0.0
+    scale_floor: 1.0
+  - name: "電池電壓(V)"
+    min_value: 0.0
+    max_value: 20.0
+    scale_floor: 0.05
+  - name: "4G訊號(CSQ)"
+    min_value: 0.0
+    max_value: 32.0
+    scale_floor: 0.5
+  - name: "開機次數(次)"
+    min_value: 0.0
+    scale_floor: 1.0
+  - name: "運轉時間(秒)"
+    min_value: 0.0
+    scale_floor: 60.0
+window_hours: 168
+min_valid_samples_seasonal: 4
+min_valid_samples_mad: 24
+freeze_min_hours: 12
+scale_floor: 0.001
+warmup_hours: 2
+warmup_z_threshold: 5.0
+alarm_budget_per_week: 2.0
+cooldown_hours: 12
+unverified_assumptions:
+  - "全檔僅 387 筆有效觀測（斷線率 82.41%，僅 4 次重啟），有效校準天數不足 14 天，自動退回保守預設門檻與 LOW_RELATIVE 並跳過 20-seed 合成評測"

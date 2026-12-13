@@ -1,0 +1,43 @@
+"""Pydantic v2 boundary contracts and custom exceptions."""
+
+from aiot_engine.contracts.schemas import (
+    PRECISION_DISCLAIMER,
+    ActionType,
+    ConfidenceTier,
+    DecisionRecord,
+    DiagnosisEvent,
+    EventType,
+    EvidenceSnapshot,
+    HitlFeedbackRecord,
+    HumanConfirmInfo,
+    RiskInfo,
+    RiskLevel,
+    SafetyRoute,
+    SchemaValidationError,
+    SiteCapabilityManifest,
+    SourceMode,
+    TrustState,
+    VerdictCode,
+    make_decision_id,
+)
+
+__all__ = [
+    "PRECISION_DISCLAIMER",
+    "ActionType",
+    "ConfidenceTier",
+    "DecisionRecord",
+    "DiagnosisEvent",
+    "EventType",
+    "EvidenceSnapshot",
+    "HitlFeedbackRecord",
+    "HumanConfirmInfo",
+    "RiskInfo",
+    "RiskLevel",
+    "SafetyRoute",
+    "SchemaValidationError",
+    "SiteCapabilityManifest",
+    "SourceMode",
+    "TrustState",
+    "VerdictCode",
+    "make_decision_id",
+]

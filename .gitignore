@@ -1,0 +1,37 @@
+.agents/
+
+# Python & virtual environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Frontend (Node / Vite / React)
+node_modules/
+console/dist/
+.vite/
+npm-debug.log*
+yarn-error.log*
+
+# Private sensor data & generated outputs (never commit private CSVs)
+data/
+outputs/
+*.csv
+*.jsonl
+
+# Environment, OS & IDE
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

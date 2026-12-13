@@ -1,0 +1,56 @@
+site_id: syg_river
+display_name: "仁德三爺宮溪（河川水文）"
+csv_filename: "三爺宮溪.csv"
+timezone: "+08:00"
+calibration_end_timestamp: "2026-03-14T23:00:00+08:00"
+min_calibration_days: 14
+has_tmr: false
+physics_config:
+  rule_name: "benson_krause_do"
+  do_channel: "DO"
+  temp_channel: "水溫"
+  do_sat_channel: "DO飽和度"
+  salinity_ppt: 0.0
+  pressure_atm: 1.0
+  rel_error_threshold_pct: 15.0
+  min_persist_hours: 3
+channels:
+  - name: "DO"
+    min_value: 0.0
+    max_value: 25.0
+    scale_floor: 0.05
+  - name: "水溫"
+    min_value: 0.0
+    max_value: 45.0
+    scale_floor: 0.1
+  - name: "DO飽和度"
+    min_value: 0.0
+    max_value: 250.0
+    scale_floor: 0.5
+  - name: "pH"
+    min_value: 0.0
+    max_value: 14.0
+    scale_floor: 0.02
+  - name: "EC"
+    min_value: 0.0
+    scale_floor: 5.0
+  - name: "電池電量"
+    min_value: 0.0
+    max_value: 100.0
+    scale_floor: 0.5
+  - name: "電池電壓(V)"
+    min_value: 0.0
+    max_value: 20.0
+    scale_floor: 0.05
+window_hours: 168
+min_valid_samples_seasonal: 4
+min_valid_samples_mad: 24
+freeze_min_hours: 12
+scale_floor: 0.001
+warmup_hours: 2
+warmup_z_threshold: 5.0
+alarm_budget_per_week: 2.0
+cooldown_hours: 12
+unverified_assumptions:
+  - "Benson-Krause 溶氧飽和度檢核在無鹽度與氣壓量測下預設淡水（0 ppt）與標準大氣壓（1 atm）"
+  - "無真實電池低壓斷線歷史正樣本，僅做相對基線偏離與物理守恆診斷"
