@@ -48,30 +48,31 @@ export default function EvidenceChart({ traceRows, decision }) {
 
   if (!chartData.length) {
     return (
-      <div className="rounded-lg border border-[#475569]/60 bg-[#0F172A]/60 p-6 text-center text-sm text-[#94A3B8]">
-        此事件視窗無可繪製之時序資料。
+      <div className="rounded-lg border border-[#334155] bg-[#0F172A]/60 p-6 text-center text-sm text-[#94A3B8]">
+        這段時間沒有可顯示的趨勢數據。
       </div>
     )
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94A3B8]">
         <span>
-          因果視窗：<span className="font-mono-data text-[#F8FAFC]">{shortTs(decision.evidence_snapshot.window_start)}</span>
-          {' → '}
-          <span className="font-mono-data text-[#F8FAFC]">{shortTs(decision.timestamp)}</span>
+          觀察區間：
+          <span className="font-mono-data text-[#E2E8F0]">{shortTs(decision.evidence_snapshot.window_start)}</span>
+          {' 至 '}
+          <span className="font-mono-data text-[#E2E8F0]">{shortTs(decision.timestamp)}</span>
         </span>
-        <span className="inline-flex items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 text-[#CBD5E1]">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#EF4444]" aria-hidden="true" />
-          紅點標記：異常觸發時刻
+          紅點為異常發生時間點
         </span>
       </div>
 
-      <div className="h-64 w-full rounded-lg border border-[#475569]/60 bg-[#0F172A]/80 p-3">
+      <div className="h-64 w-full rounded-lg border border-[#334155] bg-[#0F172A]/80 p-3">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chartData} margin={{ top: 10, right: 16, left: 4, bottom: 4 }}>
-            <CartesianGrid stroke="#334155" strokeDasharray="3 3" opacity={0.45} />
+            <CartesianGrid stroke="#334155" strokeDasharray="3 3" opacity={0.4} />
             <XAxis
               dataKey="label"
               tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Fira Code' }}
@@ -98,7 +99,7 @@ export default function EvidenceChart({ traceRows, decision }) {
             <Line
               type="monotone"
               dataKey="__baseline"
-              name="因果基準 (過去7天同小時中位數)"
+              name="過去一週同時段參考值"
               stroke="#94A3B8"
               strokeWidth={1.5}
               strokeDasharray="5 4"

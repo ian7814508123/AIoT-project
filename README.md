@@ -2,6 +2,8 @@
 
 本專案依據 [docs/designs/jnc-aiot-phase1-rebaselining.md](./docs/designs/jnc-aiot-phase1-rebaselining.md) 實作，對齊 JNC Technology（銘祥科技）「`AI 提出決策 ｜ SCADA 呈現與管理 ｜ PLC 保留安全連鎖`」安全控制原則。
 
+- **操作與數據判讀手冊**：請見 [docs/USER_GUIDE.md](./docs/USER_GUIDE.md)（給場域管理員、操作員與主管的白話操作指南）。
+
 > **精度與安全邊界聲明**：本系統**僅偵測相對歷史基線偏離，不保證絕對精度**；Phase 1 全面停用對實體設備／PLC 之自動寫入（`plc_write_enabled = False`），且不輸出無法量化之控制「幅度」欄位。
 
 ---
