@@ -1,23 +1,34 @@
 @import "tailwindcss";
 
-:root {
-  --color-primary: #1E293B;
-  --color-secondary: #334155;
-  --color-accent: #22C55E;
-  --color-warning: #F59E0B;
-  --color-destructive: #EF4444;
-  --color-signal: #38BDF8;
-  --color-background: #0F172A;
+@theme {
+  --color-canvas: #0F172A;
+  --color-surface: #1B2336;
+  --color-surface-elevated: #1E293B;
+  --color-surface-hover: #272F42;
+  --color-border-subtle: #334155;
+  --color-border-strong: #475569;
   --color-foreground: #F8FAFC;
-  --color-card: #1B2336;
-  --color-muted: #272F42;
+  --color-foreground-secondary: #CBD5E1;
   --color-muted-foreground: #94A3B8;
-  --color-border: #475569;
+  --color-accent: #22C55E;
+  --color-accent-hover: #16A34A;
+  --color-warning: #F59E0B;
+  --color-warning-soft: #FDE68A;
+  --color-destructive: #EF4444;
+  --color-destructive-text: #F87171;
+  --color-destructive-soft: #FCA5A5;
+  --color-signal: #38BDF8;
+  --color-signal-soft: #BAE6FD;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.75rem;
 }
 
 body {
   font-family: 'Fira Sans', system-ui, -apple-system, sans-serif;
-  background-color: var(--color-background);
+  background-color: var(--color-canvas);
   color: var(--color-foreground);
 }
 
@@ -27,6 +38,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
