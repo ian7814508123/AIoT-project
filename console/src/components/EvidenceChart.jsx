@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
 import {
+  Area,
   CartesianGrid,
   ComposedChart,
   Legend,
@@ -13,7 +14,7 @@ import {
 } from 'recharts'
 import { formatDeviceName, isGroupDevice } from '../utils/eventNarrative.js'
 
-const SERIES_COLORS = ['#38BDF8', '#A78BFA', '#22C55E', '#F59E0B']
+const SERIES_COLORS = ['#7CE8F8', '#A78BFA', '#34D399', '#FBBF24']
 const SERIES_DASH = [undefined, '8 4', '2 3', '10 4 2 4']
 
 function shortTs(iso) {
@@ -85,7 +86,7 @@ export default function EvidenceChart({ traceRows, decision }) {
 
   if (!chartData.length) {
     return (
-      <div className="rounded-lg border border-border-subtle bg-canvas/60 p-6 text-center text-sm text-muted-foreground">
+      <div className="rounded-2xl border border-white/[0.07] bg-canvas/60 p-6 text-center text-sm text-muted-foreground">
         這段時間沒有可顯示的趨勢數據。
       </div>
     )
@@ -113,13 +114,16 @@ export default function EvidenceChart({ traceRows, decision }) {
 
         <div className="flex flex-wrap items-center gap-3">
           {groupMode ? (
-            <span className="inline-flex items-center gap-1.5 text-foreground-secondary">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/10 px-2.5 py-0.5 text-foreground-secondary">
               <span className="inline-block h-2.5 w-0.5 bg-destructive" aria-hidden="true" />
               多探頭群組同時異常（紅線為異常時間點）
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-foreground-secondary">
-              <span className="inline-block size-2.5 rounded-full bg-destructive" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-canvas/60 px-3 py-0.5 text-foreground-secondary">
+              <span
+                className="inline-block size-2 rounded-full bg-destructive shadow-[0_0_8px_rgba(239,68,68,0.85)]"
+                aria-hidden="true"
+              />
               異常點讀數：
               <strong className="font-mono-data text-destructive-soft">{triggerText ?? '—'}</strong>
               {baselineText && (
@@ -141,24 +145,32 @@ export default function EvidenceChart({ traceRows, decision }) {
       <div
         role="img"
         aria-label={`${formatDeviceName(decision.device)} 從 ${shortTs(decision.evidence_snapshot.window_start)} 至 ${shortTs(decision.timestamp)} 的感測走勢圖${triggerText ? `，異常點讀數為 ${triggerText}` : ''}${baselineText ? `，參考值為 ${baselineText}` : ''}`}
-        className="h-64 w-full rounded-lg border border-border-subtle bg-canvas/80 p-3"
+        className="dot-matrix-bg h-68 w-full rounded-2xl border border-white/[0.08] bg-canvas/75 p-3"
       >
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={chartData}
             margin={{ top: 18, right: hasRightAxis ? 12 : 20, left: 4, bottom: 4 }}
           >
-            <CartesianGrid stroke="#334155" strokeDasharray="3 3" opacity={0.4} />
+            <defs>
+              <linearGradient id="haloraPrimaryArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#7CE8F8" stopOpacity={0.28} />
+                <stop offset="85%" stopColor="#7CE8F8" stopOpacity={0.02} />
+                <stop offset="100%" stopColor="#7CE8F8" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+
+            <CartesianGrid stroke="rgba(139, 163, 178, 0.16)" strokeDasharray="3 4" />
             <XAxis
               dataKey="label"
-              tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Fira Code' }}
+              tick={{ fill: '#8BA3B2', fontSize: 11, fontFamily: 'Fira Code' }}
               minTickGap={28}
-              stroke="#475569"
+              stroke="rgba(139, 163, 178, 0.25)"
             />
             <YAxis
               yAxisId="left"
-              tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Fira Code' }}
-              stroke="#475569"
+              tick={{ fill: '#8BA3B2', fontSize: 11, fontFamily: 'Fira Code' }}
+              stroke="rgba(139, 163, 178, 0.25)"
               width={56}
             />
             {hasRightAxis && (
@@ -166,22 +178,23 @@ export default function EvidenceChart({ traceRows, decision }) {
                 yAxisId="right"
                 orientation="right"
                 tick={{ fill: '#A78BFA', fontSize: 11, fontFamily: 'Fira Code' }}
-                stroke="#475569"
+                stroke="rgba(139, 163, 178, 0.25)"
                 width={52}
               />
             )}
             <Tooltip
               contentStyle={{
-                backgroundColor: '#1B2336',
-                borderColor: '#475569',
-                borderRadius: '8px',
+                backgroundColor: 'rgba(13, 23, 29, 0.94)',
+                borderColor: 'rgba(124, 232, 248, 0.28)',
+                borderRadius: '14px',
                 fontSize: '12px',
                 fontFamily: 'Fira Code',
-                color: '#F8FAFC',
+                color: '#F1F7FA',
+                boxShadow: '0 12px 28px -8px rgba(0, 0, 0, 0.65)',
               }}
-              labelStyle={{ color: '#F8FAFC', marginBottom: '4px' }}
+              labelStyle={{ color: '#B8F3FC', marginBottom: '4px' }}
             />
-            <Legend wrapperStyle={{ fontSize: '12px' }} />
+            <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
 
             {!groupMode && (
               <Line
@@ -189,7 +202,7 @@ export default function EvidenceChart({ traceRows, decision }) {
                 type="monotone"
                 dataKey="__baseline"
                 name="過去一週同時段參考值"
-                stroke="#94A3B8"
+                stroke="#8BA3B2"
                 strokeWidth={1.5}
                 strokeDasharray="5 4"
                 dot={false}
@@ -206,6 +219,26 @@ export default function EvidenceChart({ traceRows, decision }) {
               } else if (isPrimary && channels.length > 1) {
                 legendName = `${ch}（主測項）`
               }
+              const strokeColor = SERIES_COLORS[idx % SERIES_COLORS.length]
+
+              if (isPrimary) {
+                return (
+                  <Area
+                    key={ch}
+                    yAxisId={onRight ? 'right' : 'left'}
+                    type="monotone"
+                    dataKey={ch}
+                    name={legendName}
+                    stroke={strokeColor}
+                    strokeWidth={2.5}
+                    fill="url(#haloraPrimaryArea)"
+                    dot={false}
+                    activeDot={{ r: 5, fill: '#7CE8F8', stroke: '#07161C', strokeWidth: 2 }}
+                    isAnimationActive={false}
+                  />
+                )
+              }
+
               return (
                 <Line
                   key={ch}
@@ -213,11 +246,11 @@ export default function EvidenceChart({ traceRows, decision }) {
                   type="monotone"
                   dataKey={ch}
                   name={legendName}
-                  stroke={SERIES_COLORS[idx % SERIES_COLORS.length]}
+                  stroke={strokeColor}
                   strokeDasharray={
-                    isPrimary ? undefined : SERIES_DASH[groupMode ? idx % SERIES_DASH.length : (idx % (SERIES_DASH.length - 1)) + 1]
+                    SERIES_DASH[groupMode ? idx % SERIES_DASH.length : (idx % (SERIES_DASH.length - 1)) + 1]
                   }
-                  strokeWidth={isPrimary ? 2.4 : 1.8}
+                  strokeWidth={1.8}
                   dot={false}
                   isAnimationActive={false}
                 />
@@ -237,16 +270,29 @@ export default function EvidenceChart({ traceRows, decision }) {
                 fontSize: 11,
               }}
             />
+
+            {/* Halora dual-ring glowing anomaly target node */}
             {!groupMode && triggerVal !== null && triggerVal !== undefined && (
-              <ReferenceDot
-                yAxisId="left"
-                x={shortTs(decision.timestamp)}
-                y={triggerVal}
-                r={5.5}
-                fill="#EF4444"
-                stroke="#F8FAFC"
-                strokeWidth={1.5}
-              />
+              <>
+                <ReferenceDot
+                  yAxisId="left"
+                  x={shortTs(decision.timestamp)}
+                  y={triggerVal}
+                  r={11}
+                  fill="rgba(239, 68, 68, 0.2)"
+                  stroke="rgba(252, 165, 165, 0.55)"
+                  strokeWidth={1.25}
+                />
+                <ReferenceDot
+                  yAxisId="left"
+                  x={shortTs(decision.timestamp)}
+                  y={triggerVal}
+                  r={5}
+                  fill="#EF4444"
+                  stroke="#F1F7FA"
+                  strokeWidth={1.75}
+                />
+              </>
             )}
           </ComposedChart>
         </ResponsiveContainer>
