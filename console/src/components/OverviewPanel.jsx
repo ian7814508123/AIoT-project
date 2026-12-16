@@ -601,10 +601,16 @@ export default function OverviewPanel({ site, sites = [], onSelectSite, onGoEven
               <>
                 <p className="rounded-2xl border border-white/[0.07] bg-canvas/55 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
                   <strong className="text-foreground-secondary">判讀說明：</strong>
-                  傳統統計門檻的每週告警數較低，是因為它漏抓了多數真實異常（抓出率偏低）且
-                  <strong className="text-foreground-secondary">不具備感測器故障隔離能力（0.0%）</strong>
-                  ；本系統的每週背景告警數包含探頭故障隔離與自動切換備援等維運通知。
+                  傳統統計門檻不具備「感測故障 vs 製程異常」分流能力（標註「不支援」）；本系統的每週告警已拆分為
+                  <strong className="text-foreground-secondary"> Stage B 殘差誤報（與傳統門檻同口徑比較）</strong>
+                  與 Stage A 探頭隔離／備援切換等維運通知。
                 </p>
+                {ev.production_threshold_saturated && (
+                  <p className="rounded-2xl border border-warning/40 bg-warning/10 px-4 py-2.5 text-xs leading-relaxed text-warning-soft">
+                    <strong className="font-semibold">校準門檻飽和提示：</strong>
+                    此場域校準期原生波動劇烈，Stage B 殘差門檻已達上限（{ev.production_threshold_z}σ）仍高於每週告警預算，目前主要仰賴 Stage A 硬故障與冗餘／物理檢核提供保護。
+                  </p>
+                )}
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs sm:text-sm">
                     <thead>
@@ -613,8 +619,9 @@ export default function OverviewPanel({ site, sites = [], onSelectSite, onGoEven
                         <th scope="col" className="py-2.5 pr-3 font-medium">方法</th>
                         <th scope="col" className="py-2.5 pr-3 font-medium">異常抓出率（95% 區間）</th>
                         <th scope="col" className="py-2.5 pr-3 font-medium">平均發現時間</th>
-                        <th scope="col" className="py-2.5 pr-3 font-medium">感測器故障正確隔離率</th>
-                        <th scope="col" className="py-2.5 font-medium">每週背景告警數</th>
+                        <th scope="col" className="py-2.5 pr-3 font-medium">感測故障隔離率</th>
+                        <th scope="col" className="py-2.5 pr-3 font-medium">製程事件保留率</th>
+                        <th scope="col" className="py-2.5 font-medium">每週背景告警（Stage B／Stage A）</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/[0.06] font-mono-data">
@@ -624,6 +631,13 @@ export default function OverviewPanel({ site, sites = [], onSelectSite, onGoEven
                           ['fair_rolling_3sigma_baseline', '傳統統計門檻', false],
                         ].map(([k, label, isProd]) => {
                           const m = block[k]
+                          const attrSupported = m.attribution_supported !== false
+                          const recMean = m.event_recall?.mean
+                          const delayMean = m.mean_detection_delay_h?.mean
+                          const isoMean = m.sensor_fault_isolation_rate?.mean
+                          const presMean = m.process_event_preservation_rate?.mean
+                          const stageBMean = m.stage_b_fp_per_week?.mean ?? m.realized_fp_per_week?.mean
+                          const stageAMean = m.stage_a_alerts_per_week?.mean
                           return (
                             <tr
                               key={`${sev}-${k}`}
@@ -634,25 +648,53 @@ export default function OverviewPanel({ site, sites = [], onSelectSite, onGoEven
                               <td className="py-2.5 pr-3 font-sans">{SEV_LABEL[sev] || sev}</td>
                               <td className="py-2.5 pr-3 font-sans font-medium">{label}</td>
                               <td className="py-2.5 pr-3">
-                                <span className={isProd ? 'font-semibold text-signal' : ''}>
-                                  {(m.event_recall.mean * 100).toFixed(1)}%
-                                </span>{' '}
-                                ({(m.event_recall.ci95_low * 100).toFixed(0)}%~
-                                {(m.event_recall.ci95_high * 100).toFixed(0)}%)
+                                {recMean != null ? (
+                                  <>
+                                    <span className={isProd ? 'font-semibold text-signal' : ''}>
+                                      {(recMean * 100).toFixed(1)}%
+                                    </span>{' '}
+                                    ({(m.event_recall.ci95_low * 100).toFixed(0)}%~
+                                    {(m.event_recall.ci95_high * 100).toFixed(0)}%)
+                                  </>
+                                ) : (
+                                  '—'
+                                )}
                               </td>
                               <td className="py-2.5 pr-3">
-                                {m.mean_detection_delay_h.mean.toFixed(1)} 小時
+                                {delayMean != null ? `${delayMean.toFixed(1)} 小時` : '—'}
                               </td>
                               <td className="py-2.5 pr-3">
-                                <span
-                                  className={
-                                    isProd ? 'font-semibold text-foreground' : 'text-destructive-text'
-                                  }
-                                >
-                                  {(m.sensor_fault_isolation_rate.mean * 100).toFixed(1)}%
-                                </span>
+                                {!attrSupported ? (
+                                  <span className="font-sans text-muted-foreground">不支援</span>
+                                ) : isoMean != null ? (
+                                  <span className={isProd ? 'font-semibold text-foreground' : ''}>
+                                    {(isoMean * 100).toFixed(1)}%
+                                  </span>
+                                ) : (
+                                  '—'
+                                )}
                               </td>
-                              <td className="py-2.5">{m.realized_fp_per_week.mean.toFixed(1)} 次/週</td>
+                              <td className="py-2.5 pr-3">
+                                {!attrSupported ? (
+                                  <span className="font-sans text-muted-foreground">不支援</span>
+                                ) : presMean != null ? (
+                                  <span className={isProd ? 'font-semibold text-accent' : ''}>
+                                    {(presMean * 100).toFixed(1)}%
+                                  </span>
+                                ) : (
+                                  '—'
+                                )}
+                              </td>
+                              <td className="py-2.5">
+                                <div>
+                                  {stageBMean != null ? `${stageBMean.toFixed(1)} 次/週` : '—'}
+                                </div>
+                                {isProd && stageAMean != null && (
+                                  <div className="font-sans text-[11px] text-muted-foreground">
+                                    含 Stage A 維運 {stageAMean.toFixed(1)} 次/週
+                                  </div>
+                                )}
+                              </td>
                             </tr>
                           )
                         }),

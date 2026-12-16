@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +12,7 @@ from conftest import write_utf16_tsv
 from aiot_engine.cli import main as cli_main
 from aiot_engine.contracts.schemas import SiteCapabilityManifest
 from aiot_engine.evaluation.benchmark import run_benchmark
-from aiot_engine.evaluation.injector import select_eligible_channels_from_cal
+from aiot_engine.evaluation.injector import inject_faults_for_seed, select_eligible_channels_from_cal
 
 
 def test_channel_selection_ignores_test_segment(
@@ -74,3 +75,46 @@ def test_cli_synthetic_fixture_e2e_and_verify_outputs(
     rc_ver = cli_main(["verify-outputs", "--output-dir", str(out_dir)])
     assert rc_ver == 0
     assert not np.isnan(0.0)
+
+
+def test_injector_includes_process_events_and_respects_category(
+    tmr_df: pd.DataFrame,
+    tmr_manifest: SiteCapabilityManifest,
+) -> None:
+    _, injected = inject_faults_for_seed(tmr_df, tmr_manifest, seed=0, severity="clear")
+    cal_end = pd.Timestamp(tmr_manifest.calibration_end_timestamp)
+    categories = {ev.expected_category for ev in injected}
+    assert "sensor_fault" in categories
+    assert "process_event" in categories
+    assert all(pd.Timestamp(ev.start_ts) > cal_end for ev in injected)
+
+
+def test_benchmark_reports_disaggregated_fp_and_baseline_no_attribution(
+    tmr_df: pd.DataFrame,
+    tmr_manifest: SiteCapabilityManifest,
+    tmp_path: Path,
+) -> None:
+    summary = run_benchmark(
+        tmr_df, tmr_manifest, seeds=[0, 1], severities=("clear",), output_dir=tmp_path
+    )
+    assert isinstance(summary["production_threshold_saturated"], bool)
+    assert isinstance(summary["baseline_threshold_saturated"], bool)
+    assert "stage_b_per_week" in summary["clean_test_background"]["production_engine"]
+
+    prod = summary["results"]["clear"]["production_engine"]
+    base = summary["results"]["clear"]["fair_rolling_3sigma_baseline"]
+    assert prod["attribution_supported"] is True
+    assert "stage_b_fp_per_week" in prod
+    assert "stage_a_alerts_per_week" in prod
+    assert "process_event_preservation_rate" in prod
+
+    assert base["attribution_supported"] is False
+    assert base["sensor_fault_isolation_rate"]["mean"] is None
+    assert base["process_event_preservation_rate"]["mean"] is None
+
+    def _reject_nan(val: str) -> None:
+        raise ValueError(f"Invalid JSON constant: {val}")
+
+    raw_json = (tmp_path / "eval_summary.json").read_text(encoding="utf-8")
+    parsed = json.loads(raw_json, parse_constant=_reject_nan)
+    assert parsed["site_id"] == tmr_manifest.site_id

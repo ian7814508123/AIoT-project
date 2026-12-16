@@ -7,6 +7,7 @@ import pandas as pd
 
 from aiot_engine.causal_features.pipeline import compute_causal_features
 from aiot_engine.contracts.schemas import EventType, SiteCapabilityManifest, SourceMode
+from aiot_engine.diagnosis.engine import DiagnosisEngine
 from aiot_engine.trust.engine import run_trust_stage
 
 
@@ -96,3 +97,30 @@ def test_tmr_post_outage_multi_probe_consensus_is_not_silenced(
         & (trust_df["channel"].isin(["DO1 即時值", "DO2 即時值", "DO3 即時值"]))
     ]
     assert not any("WARMUP_COOLDOWN" in str(fl) for fl in rec_rows["dq_flags"])
+
+
+def test_tmr_calibration_excludes_secondary_channels(
+    tmr_df: pd.DataFrame,
+    tmr_manifest: SiteCapabilityManifest,
+) -> None:
+    df = tmr_df.copy()
+    # Inject calibrated fluctuations during calibration period across all 3 DO probes
+    for idx in (220, 260, 300):
+        for c in ("DO1 即時值", "DO2 即時值", "DO3 即時值"):
+            df.iloc[idx : idx + 3, df.columns.get_loc(c)] += 1.5
+
+    feats = compute_causal_features(df, tmr_manifest)
+    trust_df, _ = run_trust_stage(df, feats, tmr_manifest)
+
+    d1 = DiagnosisEngine(tmr_manifest)
+    th1 = d1.fit_calibration(df, trust_df)
+
+    # Zeroing out secondary TMR channels' residuals must NOT change calibrated threshold
+    trust_mod = trust_df.copy()
+    sec_mask = trust_mod["channel"].isin(["DO2 即時值", "DO3 即時值", "pH2 即時值", "pH3 即時值"])
+    trust_mod.loc[sec_mask, "residual"] = 0.0
+    d2 = DiagnosisEngine(tmr_manifest)
+    th2 = d2.fit_calibration(df, trust_mod)
+
+    assert th1 == th2
+    assert d1.calibration_saturated is False

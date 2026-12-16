@@ -3,13 +3,13 @@
 * **Author:** Ian
 * **Date:** 2026-12-13
 * **狀態：** Brainstorm 定案（已鎖定 5 項核心工程決策）
-* **依據文件：** [adversarial-audit-report.md](./adversarial-audit-report.md)、[研究主題.md](./研究主題.md)、[研究方法與流程規劃.md](./研究方法與流程規劃.md)、JNC AIoT 系統閉環與安全控制架構
+* **依據文件：** 2026-12-12 舊版程式碼審查紀錄（`adversarial-audit-report.md`，已自工作區清除並由 Git 版控歷史保存）、[研究主題.md](./研究主題.md)、[研究方法與流程規劃.md](./研究方法與流程規劃.md)、JNC AIoT 系統閉環與安全控制架構
 
 ---
 
 ## Overview
 
-本方案針對 [adversarial-audit-report.md](./adversarial-audit-report.md) 揭露的 64 項審查問題（含 25 項致命問題），全面淘汰既有缺陷作法，重新定義 Phase 1 的研究方法與工程實作邊界。
+本方案針對 2026-12-12 舊版審查紀錄（已由 Git 版控歷史保存）揭露的 64 項審查問題（含 25 項致命問題），全面淘汰既有缺陷作法，重新定義 Phase 1 的研究方法與工程實作邊界。
 
 在「私人公司實測感測資料、欄位高度不對稱、環境干擾多、且缺乏歷史維修工單（CMMS）與儀器規格書」的真實條件下，本階段**暫緩多步未來預測、剩餘壽命（RUL）估計與財務金額節省宣稱**，聚焦於兩個可被嚴格驗證的核心能力：
 
@@ -43,15 +43,14 @@
          - **單探頭離群條件**：僅有一支探頭 $i^*$ 滿足「Stage A 標記硬故障（凍結／歸零／越界）**或** $\delta_{i^*}(t) > k \cdot \hat{\sigma}_{\text{pair}}(t)$ 連續達 $P$ 小時（如 $P=3\text{h}$）」，同時**其餘兩支探頭互差** $|x_j(t) - x_l(t)| \le k_{\text{agree}} \cdot \hat{\sigma}_{\text{pair}}(t)$。
          - **自動降級動作（Info-Layer Auto-Exec）**：將融合輸出 $\hat{x}_{\text{fused}}(t)$ 切換為 $\frac{1}{2}(x_j(t) + x_l(t))$，標記 `source_mode = "TMR_2OF3_DEGRADED"`、`excluded_channel = i*`，並同步產生「感測器檢修工單（人工確認）」。
          - **保護性升級（Fallback）**：若兩支以上探頭同時異常，或剩餘兩支探頭互差超標，**禁止自動降級**，改標記 `source_mode = "UNTRUSTED_FALLBACK"`，回退維持 PLC 既有安全邏輯並發出高優先人工查核告警。
-    2. **空間鄰站補值降級演算法（適用 `育成一厰.csv` 等具鄰站對照場域）**：
-       - 僅使用訓練期／過去滾動視窗擬合穩健線性回歸（Huber Regressor）$\hat{x}_A(t) = \beta_0 + \beta_1 x_B(t)$，並記錄樣本外驗證殘差上限 $\tau_{\text{spatial}}$。
-       - 當目標站 A 觸發 Stage A 硬故障（凍結或斷線）且鄰站 B 處於 `TRUSTED` 狀態時，僅在 SCADA 展示層輸出補值 $\hat{x}_A(t)$ 並強制標記 `is_substituted = true`、`estimation_error_bound = ±τ_spatial`，**嚴禁作為自動控制輸入**。
+    2. **空間鄰站對照機制（適用 `育成一厰.csv` 等具鄰站對照場域）**：
+       - 註記：Phase 1 最終實作採行更保守之零依賴原則，不引入 `scikit-learn` Huber 回歸補值，改於 Stage B `EvidenceSnapshot.corroboration_summary` 並列呈現同時刻鄰站讀數與差值（`spatial_peer_compare`）供操作員人工比對，**不產出替代數值、嚴禁作為自動控制輸入**（回歸補值列為 Phase 2 評估項）。
 
 ### 2. 既有程式碼全面刪除與重建紀律
 
-舊管線（[src/etl.py](./src/etl.py)、[src/diag_l1_l2.py](./src/diag_l1_l2.py)、[src/diag_l3_rca.py](./src/diag_l3_rca.py)、[src/pred_trajectories.py](./src/pred_trajectories.py)、[src/benchmark_injection.py](./src/benchmark_injection.py)、[src/decision_engine.py](./src/decision_engine.py)、[src/sim_replay.py](./src/sim_replay.py) 與舊前端假預測／假底數元件）累積 25 項致命問題，修補成本高於重建且極易殘留隱性洩漏。
+舊管線（`src/etl.py`、`src/diag_l1_l2.py`、`src/diag_l3_rca.py`、`src/pred_trajectories.py`、`src/benchmark_injection.py`、`src/decision_engine.py`、`src/sim_replay.py` 與舊前端假預測／假底數元件）累積 25 項致命問題，修補成本高於重建且極易殘留隱性洩漏。
 
-- **全面刪除舊作法**：刪除舊 `src/*.py` 管線與 `dashboard-web/` 中的 RUL、多步預測、財務節省試算及假底數（`baseTp=16, baseFp=1`），從乾淨模組架構重建：`contracts/`、`causal_features/`、`trust/`、`diagnosis/`、`decision/`、`evaluation/`、`tests/`。（執行刪除前確認 Git 提交紀錄完整，以保留對照 [adversarial-audit-report.md](./adversarial-audit-report.md) 的歷史可追溯性。）
+- **全面刪除舊作法**：刪除舊 `src/*.py` 管線與舊 `dashboard-web/` 中的 RUL、多步預測、財務節省試算及假底數（`baseTp=16, baseFp=1`），從乾淨模組架構重建：`contracts/`、`causal_features/`、`trust/`、`diagnosis/`、`decision/`、`evaluation/`、`tests/`，並以 `console/` 實作精簡版 Ops Console。（執行刪除前已確認 Git 提交紀錄完整，2026-12-12 舊版審查紀錄之歷史追溯已由 Git 版控保存。）
 - **自動化因果測試（`tests/`）為合入門檻**：
   1. **Prefix Invariance Test**：對任一截斷時間點 $t$，將 $X_{t+1..T}$ 替換為極端雜訊或直接截斷，斷言 $1..t$ 的 Sensor Trust、異常分數與決策輸出完全一致（誤差為 0）。
   2. **Online Replay Equivalence Test**：逐小時（step-by-step）餵入與批次因果回放的輸出必須完全一致。
@@ -76,8 +75,8 @@
 
 ### 5. 防堵循環驗證與正式驗收標準
 
-1. **注入器與偵測器解耦**：獨立故障注入規格須涵蓋單點突波、凍值、非線性緩慢漂移、方差膨脹／雜訊惡化、間歇掉包與「雙探頭共模干擾」壓力測試，並涵蓋輕微／邊界／明顯三種強度。
-2. **同等前處理公平基線**：基線（滾動 $3\sigma$＋濾波）必須與主方法使用完全一致的因果去季節前處理。若主方法在多種子（≥ 20 seeds）95% 信賴區間內未優於基線，直接採用較簡潔者。
+1. **注入器與偵測器解耦**：獨立故障注入規格涵蓋感測故障（`spike` 單點突波、`freeze` 凍值、`nonlinear_drift` 非線性緩慢漂移、`tmr_common_mode` 雙探頭共模干擾）與真實製程事件（`process_event` 平滑鐘形偏移），並區分邊界（`borderline`）與明顯（`clear`）兩種強度。
+2. **同等前處理公平基線**：基線（滾動 $3\sigma$＋濾波）必須與主方法使用完全一致的因果去季節前處理。若主方法在多種子（≥ 20 seeds）95% 信賴區間內未優於基線，直接採用較簡潔者；且基線不支援的歸因指標須明載 `N/A（不支援）`。
 3. **正式驗收指標**：採用**固定每週誤報上限（Alarm Budget）下的事件檢出率（Event Recall）、平均檢出延遲（Detection Delay）與歸因正確率（感測器故障 vs. 環境／製程異常）**，取代易失真的點對點 F1。
 
 ### 6. 核心矛盾與結構性消解
@@ -102,7 +101,7 @@
   2. 以 `專家系統.csv` 完成端對端因果異常診斷、Evidence Snapshot、明載演算法之資訊層 TMR 自動降級與精簡版 8 欄 JNC 決策輸出（含 4 類 HITL 回饋欄位）。
   3. 以同一核心引擎搭配 `SiteCapabilityManifest`，在 `三爺宮溪.csv` 與 `育成一厰.csv` 驗證無 TMR 時的能力降級與 Fallback 保護。
   4. 建立去耦合公平基線與多種子（≥ 20 seeds）獨立合成故障評測，報告固定每週誤報上限下的事件檢出率、檢出延遲、歸因正確率與 95% 信賴區間。
-  5. 同步重構 `dashboard-web/`（僅保留可解釋診斷、證據快照、安全分流與 HITL 審核匯出），達成程式碼、輸出與畫面單一真相來源。
+  5. 同步建置精簡版 `console/` Ops Console（僅保留可解釋診斷、證據快照、安全分流與 HITL 審核匯出），達成程式碼、輸出與畫面單一真相來源。
 
 * **Out-of-Scope Non-Goals（Phase 1 明確暫緩）：**
   1. 多步未來趨勢預測、感測器 RUL 預測與反事實 What-If 模擬。
@@ -133,11 +132,21 @@
 2. **低風險自動執行邊界與演算法透明化**：全面鎖死實體設備／PLC 自動寫入；僅開放「資訊層自動降級」（如 TMR 2-of-3 切換、空間鄰站展示補值），且演算法步驟、門檻與保護升級條件皆明載於規格與 Policy Trace。
 3. **精度邊界聲明**：在文件與系統輸出明確標示「僅偵測相對歷史基線偏離，不保證絕對精度」（無規格書下僅能假設感測器初始基線準確）。
 4. **正式驗收標準**：採固定每週誤報上限下之事件檢出率、檢出延遲與歸因正確率（多種子 ≥ 20 seeds 之 95% CI），且須優於同等因果前處理之公平基線。
-5. **徹底清理舊作法**：全面刪除舊有缺陷 `src/*.py` 管線與 `dashboard-web/` 假預測／RUL／經濟試算／假底數元件，從乾淨模組重建。
+5. **徹底清理舊作法**：全面刪除舊有缺陷 `src/*.py` 管線與 `dashboard-web/` 假預測／RUL／經濟試算／假底數元件，從乾淨模組重建，並以 `console/` 取代舊戰情室介面。
 
 ### 分階段實施藍圖（Staging）
 
 - **Stage 0（確認 Git 備份、全面清理與契約凍結）**：確認 Git 狀態已留存紀錄後刪除舊缺陷程式碼與前端假元件；定義 8 欄 `DecisionRecord` Schema、`SiteCapabilityManifest` 與 4 類 HITL 回饋碼；建立 `tests/` 因果遮蔽（Prefix Invariance）與逐筆等價（Online Replay Equivalence）測試框架。
 - **Stage 1（`專家系統.csv` 端對端打穿）**：實作嚴格因果前處理、TMR Sensor Trust 與 2-of-3 自動降級演算法、因果殘差診斷與 Evidence Snapshot、JNC 8 欄決策分流；完成去耦合公平基線與多種子獨立故障注入評測。
 - **Stage 2（獨立場域能力降級驗證）**：不更動核心決策引擎，新增 `三爺宮溪.csv`（物理守恆）與 `育成一厰.csv`（跨站對照）的能力宣告檔與 Evidence Provider，驗證降級行為與因果測試全數通過。
-- **Stage 3（Shadow Mode 與前端對齊）**：重構精簡版 `dashboard-web/` 僅呈現可解釋診斷、證據快照、安全分流與 HITL 審核匯出；明訂 Phase 2 解鎖預測模組與實體自動控制的量化前置門檻（累積真實 HITL 標籤數與實測誤報率門檻）。
+- **Stage 3（Shadow Mode 與前端對齊）**：建置精簡版 `console/` Ops Console 僅呈現可解釋診斷、證據快照、安全分流與 HITL 審核匯出；明訂 Phase 2 解鎖預測模組與實體自動控制的量化前置門檻（累積真實 HITL 標籤數與實測誤報率門檻）。
+
+---
+
+## Phase 1 二次審計修訂紀錄（2026-12-16）
+
+針對程式碼與評測腳本進行二次檢查後，已完成以下 4 項修正以確保工程誠信與指標透明：
+1. **Stage B 校準通道一致性**：修正 `DiagnosisEngine.fit_calibration` 未過濾 TMR 副通道（導致 3 倍計數）的問題，並明確揭露 `c22_aquaculture` 校準門檻在 `15.0σ` 處飽和（`calibration_saturated = true`）。
+2. **納入製程事件評測**：`injector.py` 新增 `process_event` 注入，與 `sensor_fault` 分開計分，同時驗證「感測故障正確隔離率」與「製程事件保留率（不被誤隔離）」。
+3. **拆解同口徑誤報率與移除基線 0% 假設**：`benchmark.py` 將引擎誤報拆分為與基線同口徑之 `stage_b_fp_per_week` 與背景維運 `stage_a_alerts_per_week`（另附無注入測試段基準），並將基線不支援的歸因指標改標為 `N/A（不支援）`。
+4. **前端與文件同步**：更新 `console/src/components/OverviewPanel.jsx` 表格、飽和提示與判讀說明，並對齊 `研究主題.md`、`研究方法與流程規劃.md` 與 `adversarial-audit-report.md` 之歷史標註。
