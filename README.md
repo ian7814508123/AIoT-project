@@ -37,7 +37,7 @@ python -m venv .venv
 # .\.venv\Scripts\pip.exe install -e ".[dev]"
 ```
 
-### 步驟 2：執行全 7 場域因果回放、20-Seed 評測與契約驗證 (新一版資料於 data/ , 直接一步驟執行產出 outputs/ + 開啟console)
+### 步驟 2：執行全 7 場域因果回放、20-Seed 評測與契約驗證 (新一版資料於 data/ , 直接依步驟執行產出 outputs/ + 開啟console)
 
 透過 `--data-dir` 掛載資料： 
 
