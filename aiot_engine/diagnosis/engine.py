@@ -68,8 +68,18 @@ class DiagnosisEngine:
         self.manifest = manifest
         self.threshold: float = 4.5
         self.used_fallback_threshold: bool = True
+        self.calibration_saturated: bool = False
         self.effective_confidence_tier: ConfidenceTier = manifest.max_confidence_tier
         self._calibrated: bool = False
+
+    def _tmr_secondary_channels(self) -> set[str]:
+        """Return redundant secondary probe names in 3-probe TMR groups."""
+        secondary: set[str] = set()
+        if self.manifest.has_tmr:
+            for members in self.manifest.tmr_groups.values():
+                if len(members) == 3:
+                    secondary.update(members[1:])
+        return secondary
 
     def _build_trusted_z_matrix(
         self,
@@ -109,7 +119,11 @@ class DiagnosisEngine:
         cal_ts = set(ts.isoformat() for ts in cal_df.index)
         cal_trust = trust_df.loc[trust_df["timestamp"].isin(cal_ts)]
 
-        _, z_arr, piv_state, _, _, _ = self._build_trusted_z_matrix(cal_df, cal_trust)
+        channels, z_arr, piv_state, _, _, _ = self._build_trusted_z_matrix(cal_df, cal_trust)
+        tmr_secondary = self._tmr_secondary_channels()
+        keep_idxs = [j for j, ch in enumerate(channels) if ch not in tmr_secondary]
+        z_arr_cal = z_arr[:, keep_idxs] if keep_idxs else np.empty((len(cal_df), 0))
+
         non_warm_hours = int(
             np.sum(np.any(piv_state.to_numpy() != TrustState.WARMING_UP.value, axis=1))
         )
@@ -118,6 +132,7 @@ class DiagnosisEngine:
         if effective_days < float(self.manifest.min_calibration_days):
             self.threshold = 4.5
             self.used_fallback_threshold = True
+            self.calibration_saturated = False
             self.effective_confidence_tier = ConfidenceTier.LOW_RELATIVE
             self._calibrated = True
             return self.threshold
@@ -131,7 +146,7 @@ class DiagnosisEngine:
         for _ in range(18):
             mid = 0.5 * (lo + hi)
             cnt = _count_hysteresis_cooldown_events(
-                z_arr,
+                z_arr_cal,
                 theta=mid,
                 cooldown_hours=self.manifest.cooldown_hours,
             )
@@ -141,8 +156,14 @@ class DiagnosisEngine:
             else:
                 lo = mid
 
+        cnt_at_best = _count_hysteresis_cooldown_events(
+            z_arr_cal,
+            theta=best,
+            cooldown_hours=self.manifest.cooldown_hours,
+        )
         self.threshold = round(best, 4)
         self.used_fallback_threshold = False
+        self.calibration_saturated = cnt_at_best > max_events
         self.effective_confidence_tier = self.manifest.max_confidence_tier
         self._calibrated = True
         return self.threshold
@@ -251,11 +272,7 @@ class DiagnosisEngine:
         )
 
         # Group TMR channels so we diagnose per representative fused channel instead of triplicating
-        tmr_secondary: set[str] = set()
-        if self.manifest.has_tmr:
-            for members in self.manifest.tmr_groups.values():
-                if len(members) == 3:
-                    tmr_secondary.update(members[1:])
+        tmr_secondary = self._tmr_secondary_channels()
 
         events: list[DiagnosisEvent] = []
         theta = self.threshold
@@ -286,6 +303,7 @@ class DiagnosisEngine:
                     corrob: dict[str, Any] = {
                         "z_score": round(float(z), 3),
                         "calibration_fallback": self.used_fallback_threshold,
+                        "calibration_saturated": self.calibration_saturated,
                     }
                     # Optional spatial peer side-by-side comparison (audit only, no substitution)
                     if peer_dfs and self.manifest.spatial_peers:
