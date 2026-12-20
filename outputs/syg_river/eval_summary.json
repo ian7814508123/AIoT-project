@@ -1,0 +1,140 @@
+{
+  "site_id": "syg_river",
+  "calibration_end_timestamp": "2026-03-14T23:00:00+08:00",
+  "alarm_budget_per_week": 2.0,
+  "production_threshold_z": 14.4756,
+  "baseline_threshold_z": 14.4756,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "test_days": 47.04,
+  "results": {
+    "borderline": {
+      "production_engine": {
+        "event_recall": {
+          "mean": 0.6625,
+          "ci95_low": 0.5533,
+          "ci95_high": 0.7717,
+          "n": 20
+        },
+        "mean_detection_delay_h": {
+          "mean": 8.45,
+          "ci95_low": 5.8837,
+          "ci95_high": 11.0163,
+          "n": 20
+        },
+        "sensor_fault_isolation_rate": {
+          "mean": 0.7458,
+          "ci95_low": 0.6196,
+          "ci95_high": 0.872,
+          "n": 20
+        },
+        "realized_fp_per_week": {
+          "mean": 11.8448,
+          "ci95_low": 11.7428,
+          "ci95_high": 11.9469,
+          "n": 20
+        }
+      },
+      "fair_rolling_3sigma_baseline": {
+        "event_recall": {
+          "mean": 0.1625,
+          "ci95_low": 0.0938,
+          "ci95_high": 0.2312,
+          "n": 20
+        },
+        "mean_detection_delay_h": {
+          "mean": 6.1667,
+          "ci95_low": 0.1522,
+          "ci95_high": 12.1811,
+          "n": 12
+        },
+        "sensor_fault_isolation_rate": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 20
+        },
+        "realized_fp_per_week": {
+          "mean": 0.9077,
+          "ci95_low": 0.8069,
+          "ci95_high": 1.0085,
+          "n": 20
+        }
+      }
+    },
+    "clear": {
+      "production_engine": {
+        "event_recall": {
+          "mean": 0.8,
+          "ci95_low": 0.7186,
+          "ci95_high": 0.8814,
+          "n": 20
+        },
+        "mean_detection_delay_h": {
+          "mean": 10.6792,
+          "ci95_low": 7.2547,
+          "ci95_high": 14.1036,
+          "n": 20
+        },
+        "sensor_fault_isolation_rate": {
+          "mean": 0.6583,
+          "ci95_low": 0.5596,
+          "ci95_high": 0.7571,
+          "n": 20
+        },
+        "realized_fp_per_week": {
+          "mean": 11.7481,
+          "ci95_low": 11.6434,
+          "ci95_high": 11.8528,
+          "n": 20
+        }
+      },
+      "fair_rolling_3sigma_baseline": {
+        "event_recall": {
+          "mean": 0.3875,
+          "ci95_low": 0.3072,
+          "ci95_high": 0.4678,
+          "n": 20
+        },
+        "mean_detection_delay_h": {
+          "mean": 10.2632,
+          "ci95_low": 3.2094,
+          "ci95_high": 17.3169,
+          "n": 19
+        },
+        "sensor_fault_isolation_rate": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 20
+        },
+        "realized_fp_per_week": {
+          "mean": 0.9226,
+          "ci95_low": 0.82,
+          "ci95_high": 1.0251,
+          "n": 20
+        }
+      }
+    }
+  }
+}

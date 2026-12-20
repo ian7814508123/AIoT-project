@@ -1,0 +1,13 @@
+{
+  "file": "育成一厰.csv",
+  "encoding": "utf-16",
+  "delimiter": "'\\t'",
+  "metadata_rows_skipped": 0,
+  "raw_row_count": 2204,
+  "grid_row_count": 2208,
+  "missing_row_count": 4,
+  "duplicate_timestamp_count": 0,
+  "duplicate_timestamps_sample": [],
+  "start_timestamp": "2026-06-01T00:00:00+08:00",
+  "end_timestamp": "2026-08-31T23:00:00+08:00"
+}

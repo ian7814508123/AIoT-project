@@ -1,0 +1,9 @@
+{
+  "site_id": "yc1_north",
+  "calibration_end_timestamp": "2026-07-26T23:00:00+08:00",
+  "alarm_budget_per_week": 2.0,
+  "skipped": true,
+  "skipped_reason": "有效連續觀測時數不足（短資料集／高斷線率），依 Phase 1 規範不進行無統計效力之 20-seed 合成評測",
+  "seeds": [],
+  "results": {}
+}

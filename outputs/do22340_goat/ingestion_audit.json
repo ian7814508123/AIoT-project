@@ -1,0 +1,13 @@
+{
+  "file": "羊舍.csv",
+  "encoding": "utf-16",
+  "delimiter": "'\\t'",
+  "metadata_rows_skipped": 0,
+  "raw_row_count": 871,
+  "grid_row_count": 871,
+  "missing_row_count": 0,
+  "duplicate_timestamp_count": 0,
+  "duplicate_timestamps_sample": [],
+  "start_timestamp": "2026-07-08T08:00:00+08:00",
+  "end_timestamp": "2026-08-13T14:00:00+08:00"
+}

@@ -23,10 +23,10 @@ npm-debug.log*
 yarn-error.log*
 
 # Private sensor data & generated outputs (never commit private CSVs)
-data/
-outputs/
-*.csv
-*.jsonl
+# data/
+# outputs/
+# *.csv
+# *.jsonl
 
 # Environment, OS & IDE
 .env

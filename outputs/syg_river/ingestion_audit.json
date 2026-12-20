@@ -1,0 +1,13 @@
+{
+  "file": "三爺宮溪.csv",
+  "encoding": "utf-16",
+  "delimiter": "'\\t'",
+  "metadata_rows_skipped": 0,
+  "raw_row_count": 2881,
+  "grid_row_count": 2881,
+  "missing_row_count": 0,
+  "duplicate_timestamp_count": 0,
+  "duplicate_timestamps_sample": [],
+  "start_timestamp": "2026-01-01T00:00:00+08:00",
+  "end_timestamp": "2026-05-01T00:00:00+08:00"
+}
