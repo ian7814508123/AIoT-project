@@ -76,6 +76,18 @@ cd ..
 
 *(備用輕量看板：`.\.venv\Scripts\streamlit.exe run ui/app.py --server.address 127.0.0.1`)*
 
+### 步驟 4（選用）：靜態網頁建置與 GitHub Pages 自動託管
+
+本控制台支援純靜態模式（無須啟動 Python 後端），推上 `main` 分支後會透過 [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml) 自動建置並部署至 GitHub Pages（首次啟用需至 Repo `Settings → Pages → Source` 選擇 **GitHub Actions**）：
+
+```powershell
+# 本機預覽純靜態模式（模擬 GitHub Pages，回饋暫存於瀏覽器 localStorage）
+.\.venv\Scripts\python.exe -m aiot_engine export-static --config-dir configs/sites --output-dir outputs --out-dir console/public/data
+cd console
+npm run build:pages
+npm run preview
+```
+
 ---
 
 ## 3. 開發與自動化測試

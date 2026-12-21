@@ -12,6 +12,7 @@ import yaml
 from conftest import write_utf16_tsv
 
 from aiot_engine.api.server import create_app
+from aiot_engine.api.static_export import export_static_bundle
 from aiot_engine.cli import execute_site
 from aiot_engine.contracts.schemas import SiteCapabilityManifest
 
@@ -133,3 +134,27 @@ def test_api_sites_decisions_trace_and_feedback_roundtrip(
     st, raw = _asgi_request(app, "GET", "/api/feedback/export.csv")
     assert st == 200
     assert "SENSOR_FAULT" in raw.decode("utf-8-sig")
+
+    # Verify static export produces schema-identical JSON & compact trace bundle
+    static_out = tmp_path / "static_data"
+    summary = export_static_bundle(config_dir=cfg_dir, output_dir=out_dir, out_dir=static_out)
+    assert summary["site_count"] == 1
+
+    sites_json = json.loads((static_out / "sites.json").read_text(encoding="utf-8"))
+    assert sites_json["total_reviewed"] == 1
+    assert sites_json["sites"][0]["site_id"] == tmr_manifest.site_id
+    assert sites_json["sites"][0]["reviewed_count"] == 1
+
+    dec_json = json.loads(
+        (static_out / "sites" / tmr_manifest.site_id / "decisions.json").read_text(encoding="utf-8")
+    )
+    assert dec_json["count"] >= 1
+    assert dec_json["decisions"][0]["feedback"]["verdict_code"] == "SENSOR_FAULT"
+
+    trace_json = json.loads(
+        (static_out / "sites" / tmr_manifest.site_id / "trace.json").read_text(encoding="utf-8")
+    )
+    assert len(trace_json["timestamps"]) > 0
+    assert "DO3 即時值" in trace_json["channels"]
+    assert len(trace_json["channels"]["DO3 即時值"]["raw"]) == len(trace_json["timestamps"])
+

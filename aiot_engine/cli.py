@@ -145,6 +145,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_srv.add_argument("--static-dir", default="console/dist", help="Built React static directory")
     p_srv.add_argument("--host", default="127.0.0.1", help="Bind address (default 127.0.0.1)")
     p_srv.add_argument("--port", type=int, default=8000, help="Bind port (default 8000)")
+
+    p_exp = sub.add_parser(
+        "export-static",
+        help="Export compact static JSON data bundle for GitHub Pages / static hosting",
+    )
+    p_exp.add_argument("--config-dir", default="configs/sites", help="Directory of site YAML files")
+    p_exp.add_argument("--output-dir", default="outputs", help="Root output directory")
+    p_exp.add_argument(
+        "--out-dir",
+        default="console/public/data",
+        help="Target directory for static JSON data bundle",
+    )
     return parser
 
 
@@ -192,6 +204,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             static_dir=Path(args.static_dir),
         )
         uvicorn.run(app, host=args.host, port=args.port)
+        return 0
+
+    if args.command == "export-static":
+        from aiot_engine.api.static_export import export_static_bundle
+
+        summary = export_static_bundle(
+            config_dir=Path(args.config_dir),
+            output_dir=Path(args.output_dir),
+            out_dir=Path(args.out_dir),
+        )
+        print(
+            f"Exported {summary['site_count']} sites -> {summary['out_dir']} "
+            f"({summary['total_bytes'] / 1024:.1f} KB total)"
+        )
         return 0
 
     return 1

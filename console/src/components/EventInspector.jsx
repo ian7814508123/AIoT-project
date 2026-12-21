@@ -8,6 +8,7 @@ import {
   X,
 } from 'lucide-react'
 import EvidenceChart from './EvidenceChart.jsx'
+import { fetchTrace, IS_STATIC_MODE, submitFeedback } from '../api/dataClient.js'
 import { buildEventNarrative, formatDeviceName, ROUTE_META } from '../utils/eventNarrative.js'
 
 const VERDICTS = [
@@ -181,16 +182,11 @@ export default function EventInspector({
     let cancelled = false
     setLoadingTrace(true)
     setTraceError(null)
-    const params = new URLSearchParams({
-      channels: chs.join(','),
+    fetchTrace(siteId, {
+      channels: chs,
       start: selected.evidence_snapshot.window_start,
       end: selected.timestamp,
     })
-    fetch(`./api/sites/${siteId}/trace?${params.toString()}`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json()
-      })
       .then((data) => {
         if (!cancelled) setTraceRows(data.rows || [])
       })
@@ -214,26 +210,24 @@ export default function EventInspector({
     setSubmitError(null)
     const hadExistingFeedback = Boolean(selected.feedback)
     try {
-      const res = await fetch('./api/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          decision_id: selected.decision_id,
-          site_id: selected.site_id,
-          verdict_code: verdictCode,
-          note,
-        }),
+      const data = await submitFeedback({
+        decision_id: selected.decision_id,
+        site_id: selected.site_id,
+        verdict_code: verdictCode,
+        note,
       })
-      if (!res.ok) {
-        throw new Error(`伺服器回傳錯誤（HTTP ${res.status}）`)
-      }
-      const data = await res.json()
       onFeedbackSaved(selected.decision_id, data.saved, data.total_reviewed, hadExistingFeedback)
       setToastMessage(
-        `已儲存「${formatDeviceName(selected.device)}」確認結果：${VERDICT_LABEL[verdictCode] || verdictCode}`,
+        IS_STATIC_MODE
+          ? `已暫存於本機瀏覽器「${formatDeviceName(selected.device)}」確認結果：${VERDICT_LABEL[verdictCode] || verdictCode}`
+          : `已儲存「${formatDeviceName(selected.device)}」確認結果：${VERDICT_LABEL[verdictCode] || verdictCode}`,
       )
     } catch (err) {
-      setSubmitError(`儲存失敗，請確認本機服務連線後重試：${err.message}`)
+      setSubmitError(
+        IS_STATIC_MODE
+          ? `暫存失敗（請確認瀏覽器允許儲存空間）：${err.message}`
+          : `儲存失敗，請確認本機服務連線後重試：${err.message}`,
+      )
     } finally {
       setSubmittingCode(null)
     }

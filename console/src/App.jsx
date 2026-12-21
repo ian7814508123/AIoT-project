@@ -8,7 +8,17 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
+  RotateCcw,
 } from 'lucide-react'
+import {
+  clearStaticCache,
+  exportFeedbackCsv,
+  fetchDecisions,
+  fetchSites,
+  getLocalFeedbackCount,
+  IS_STATIC_MODE,
+  resetLocalFeedback,
+} from './api/dataClient.js'
 import EventInspector from './components/EventInspector.jsx'
 import OverviewPanel from './components/OverviewPanel.jsx'
 
@@ -66,19 +76,17 @@ export default function App() {
   const [error, setError] = useState(null)
   const [lastUpdated, setLastUpdated] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [localOverrideCount, setLocalOverrideCount] = useState(() => getLocalFeedbackCount())
 
   const loadSites = useCallback(() => {
     setLoadingSites(true)
     setError(null)
-    fetch('./api/sites')
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json()
-      })
+    fetchSites()
       .then((data) => {
         const list = data.sites || []
         setSites(list)
         setTotalReviewed(data.total_reviewed || 0)
+        setLocalOverrideCount(getLocalFeedbackCount())
         setLastUpdated(new Date())
         setSelectedSiteId((prev) => {
           if (prev && list.some((s) => s.site_id === prev)) return prev
@@ -86,7 +94,11 @@ export default function App() {
         })
       })
       .catch((err) =>
-        setError(`無法連線至本機服務（請確認已啟動 python -m aiot_engine serve）：${err.message}`),
+        setError(
+          IS_STATIC_MODE
+            ? `無法載入靜態場域資料：${err.message}`
+            : `無法連線至本機服務（請確認已啟動 python -m aiot_engine serve）：${err.message}`,
+        ),
       )
       .finally(() => setLoadingSites(false))
   }, [])
@@ -96,11 +108,7 @@ export default function App() {
     let cancelled = false
     setLoadingDecisions(true)
     setDecisionsError(null)
-    fetch(`./api/sites/${siteId}/decisions`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json()
-      })
+    fetchDecisions(siteId)
       .then((data) => {
         if (!cancelled) {
           setDecisions(data.decisions || [])
@@ -159,12 +167,23 @@ export default function App() {
   }
 
   function handleRefreshAll() {
+    if (IS_STATIC_MODE) clearStaticCache()
+    loadSites()
+    if (selectedSiteId) loadDecisions(selectedSiteId)
+  }
+
+  function handleResetLocalFeedback() {
+    if (!IS_STATIC_MODE) return
+    if (!window.confirm('確定要清除目前瀏覽器中暫存的所有現場確認標記嗎？')) return
+    resetLocalFeedback()
+    setLocalOverrideCount(0)
     loadSites()
     if (selectedSiteId) loadDecisions(selectedSiteId)
   }
 
   function handleFeedbackSaved(decisionId, savedRecord, newTotal, hadExistingFeedback) {
     setTotalReviewed(newTotal)
+    setLocalOverrideCount(getLocalFeedbackCount())
     setDecisions((prev) =>
       prev.map((d) => (d.decision_id === decisionId ? { ...d, feedback: savedRecord } : d)),
     )
@@ -223,7 +242,7 @@ export default function App() {
                   </h1>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-signal/25 bg-signal/10 px-2.5 py-0.5 text-[11px] font-medium text-signal-soft">
                     <span className="size-1.5 rounded-full bg-signal" aria-hidden="true" />
-                    歷史回放模式（唯讀）
+                    {IS_STATIC_MODE ? '靜態展示模式（本機暫存回饋）' : '歷史回放模式（唯讀）'}
                   </span>
                 </div>
                 {lastUpdated && (
@@ -261,13 +280,26 @@ export default function App() {
               重新整理
             </button>
 
-            <a
-              href="./api/feedback/export.csv"
+            {IS_STATIC_MODE && localOverrideCount > 0 && (
+              <button
+                type="button"
+                onClick={handleResetLocalFeedback}
+                title="清除此瀏覽器中暫存的確認標記，恢復初始快照狀態"
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-3.5 py-1.5 text-xs font-medium text-warning-soft transition-all duration-200 hover:border-warning/50 hover:bg-warning/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+                重設本機標記（{localOverrideCount}）
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => exportFeedbackCsv()}
               className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-surface-elevated/80 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all duration-200 hover:border-signal/35 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               <Download className="size-3.5 text-signal" aria-hidden="true" />
               匯出確認紀錄
-            </a>
+            </button>
           </div>
         </div>
       </header>

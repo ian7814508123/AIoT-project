@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:pages": "vite --mode pages",
     "build": "vite build",
+    "build:pages": "vite build --mode pages",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -3,7 +3,9 @@
   "calibration_end_timestamp": "2026-07-29T23:00:00+08:00",
   "alarm_budget_per_week": 2.0,
   "production_threshold_z": 5.6035,
+  "production_threshold_saturated": false,
   "baseline_threshold_z": 5.5887,
+  "baseline_threshold_saturated": false,
   "seeds": [
     0,
     1,
@@ -27,54 +29,102 @@
     19
   ],
   "test_days": 14.62,
+  "clean_test_background": {
+    "production_engine": {
+      "total_per_week": 0.9573,
+      "stage_a_per_week": 0.0,
+      "stage_b_per_week": 0.9573
+    },
+    "fair_rolling_3sigma_baseline": {
+      "total_per_week": 0.0
+    }
+  },
   "results": {
     "borderline": {
       "production_engine": {
+        "attribution_supported": true,
         "event_recall": {
-          "mean": 0.8625,
-          "ci95_low": 0.8028,
-          "ci95_high": 0.9222,
+          "mean": 0.8875,
+          "ci95_low": 0.8297,
+          "ci95_high": 0.9453,
           "n": 20
         },
         "mean_detection_delay_h": {
-          "mean": 9.0583,
-          "ci95_low": 6.448,
-          "ci95_high": 11.6687,
+          "mean": 7.3975,
+          "ci95_low": 5.3397,
+          "ci95_high": 9.4553,
           "n": 20
         },
         "sensor_fault_isolation_rate": {
-          "mean": 0.4042,
-          "ci95_low": 0.2826,
-          "ci95_high": 0.5257,
+          "mean": 0.2875,
+          "ci95_low": 0.2262,
+          "ci95_high": 0.3488,
+          "n": 20
+        },
+        "process_event_preservation_rate": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
           "n": 20
         },
         "realized_fp_per_week": {
-          "mean": 0.7897,
-          "ci95_low": 0.6228,
-          "ci95_high": 0.9567,
+          "mean": 0.8137,
+          "ci95_low": 0.62,
+          "ci95_high": 1.0073,
+          "n": 20
+        },
+        "stage_a_alerts_per_week": {
+          "mean": 0.0957,
+          "ci95_low": 0.0038,
+          "ci95_high": 0.1877,
+          "n": 20
+        },
+        "stage_b_fp_per_week": {
+          "mean": 0.7179,
+          "ci95_low": 0.5327,
+          "ci95_high": 0.9032,
           "n": 20
         }
       },
       "fair_rolling_3sigma_baseline": {
+        "attribution_supported": false,
         "event_recall": {
-          "mean": 0.5375,
-          "ci95_low": 0.4351,
-          "ci95_high": 0.6399,
+          "mean": 0.545,
+          "ci95_low": 0.4654,
+          "ci95_high": 0.6246,
           "n": 20
         },
         "mean_detection_delay_h": {
-          "mean": 5.5042,
-          "ci95_low": 2.3709,
-          "ci95_high": 8.6374,
+          "mean": 4.8125,
+          "ci95_low": 2.4541,
+          "ci95_high": 7.1709,
           "n": 20
         },
         "sensor_fault_isolation_rate": {
+          "mean": null,
+          "ci95_low": null,
+          "ci95_high": null,
+          "n": 0
+        },
+        "process_event_preservation_rate": {
+          "mean": null,
+          "ci95_low": null,
+          "ci95_high": null,
+          "n": 0
+        },
+        "realized_fp_per_week": {
           "mean": 0.0,
           "ci95_low": 0.0,
           "ci95_high": 0.0,
           "n": 20
         },
-        "realized_fp_per_week": {
+        "stage_a_alerts_per_week": {
+          "mean": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0,
+          "n": 20
+        },
+        "stage_b_fp_per_week": {
           "mean": 0.0,
           "ci95_low": 0.0,
           "ci95_high": 0.0,
@@ -84,6 +134,7 @@
     },
     "clear": {
       "production_engine": {
+        "attribution_supported": true,
         "event_recall": {
           "mean": 1.0,
           "ci95_low": 1.0,
@@ -91,47 +142,84 @@
           "n": 20
         },
         "mean_detection_delay_h": {
-          "mean": 11.2625,
-          "ci95_low": 10.2862,
-          "ci95_high": 12.2388,
+          "mean": 8.295,
+          "ci95_low": 7.3593,
+          "ci95_high": 9.2307,
           "n": 20
         },
         "sensor_fault_isolation_rate": {
-          "mean": 0.4125,
-          "ci95_low": 0.3033,
-          "ci95_high": 0.5217,
+          "mean": 0.35,
+          "ci95_low": 0.2467,
+          "ci95_high": 0.4533,
+          "n": 20
+        },
+        "process_event_preservation_rate": {
+          "mean": 1.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0,
           "n": 20
         },
         "realized_fp_per_week": {
-          "mean": 0.9573,
-          "ci95_low": 0.7392,
-          "ci95_high": 1.1753,
+          "mean": 1.0769,
+          "ci95_low": 0.8265,
+          "ci95_high": 1.3274,
+          "n": 20
+        },
+        "stage_a_alerts_per_week": {
+          "mean": 0.2393,
+          "ci95_low": 0.0851,
+          "ci95_high": 0.3935,
+          "n": 20
+        },
+        "stage_b_fp_per_week": {
+          "mean": 0.8376,
+          "ci95_low": 0.6337,
+          "ci95_high": 1.0416,
           "n": 20
         }
       },
       "fair_rolling_3sigma_baseline": {
+        "attribution_supported": false,
         "event_recall": {
-          "mean": 0.8,
-          "ci95_low": 0.752,
-          "ci95_high": 0.848,
+          "mean": 0.7975,
+          "ci95_low": 0.7667,
+          "ci95_high": 0.8283,
           "n": 20
         },
         "mean_detection_delay_h": {
-          "mean": 14.2667,
-          "ci95_low": 13.4801,
-          "ci95_high": 15.0532,
+          "mean": 10.3733,
+          "ci95_low": 8.9672,
+          "ci95_high": 11.7794,
           "n": 20
         },
         "sensor_fault_isolation_rate": {
+          "mean": null,
+          "ci95_low": null,
+          "ci95_high": null,
+          "n": 0
+        },
+        "process_event_preservation_rate": {
+          "mean": null,
+          "ci95_low": null,
+          "ci95_high": null,
+          "n": 0
+        },
+        "realized_fp_per_week": {
+          "mean": 0.2393,
+          "ci95_low": 0.1244,
+          "ci95_high": 0.3542,
+          "n": 20
+        },
+        "stage_a_alerts_per_week": {
           "mean": 0.0,
           "ci95_low": 0.0,
           "ci95_high": 0.0,
           "n": 20
         },
-        "realized_fp_per_week": {
-          "mean": 0.1197,
-          "ci95_low": 0.0201,
-          "ci95_high": 0.2192,
+        "stage_b_fp_per_week": {
+          "mean": 0.2393,
+          "ci95_low": 0.1244,
+          "ci95_high": 0.3542,
           "n": 20
         }
       }

@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -23,44 +22,24 @@ from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
+from aiot_engine.api.static_export import (
+    build_decisions_payload,
+    build_sites_payload,
+    load_feedback_map,
+)
 from aiot_engine.contracts.schemas import (
     PRECISION_DISCLAIMER,
-    DecisionRecord,
     HitlFeedbackRecord,
     VerdictCode,
-    load_manifest,
 )
 
 TZ_TAIPEI = timezone(timedelta(hours=8))
-
-
-def _load_feedback_map(feedback_path: Path) -> dict[str, HitlFeedbackRecord]:
-    latest: dict[str, HitlFeedbackRecord] = {}
-    if not feedback_path.exists():
-        return latest
-    for ln in feedback_path.read_text(encoding="utf-8").splitlines():
-        if not ln.strip():
-            continue
-        rec = HitlFeedbackRecord.model_validate_json(ln)
-        latest[rec.decision_id] = rec
-    return latest
 
 
 def _append_feedback(feedback_path: Path, rec: HitlFeedbackRecord) -> None:
     feedback_path.parent.mkdir(parents=True, exist_ok=True)
     with feedback_path.open("a", encoding="utf-8") as fh:
         fh.write(rec.model_dump_json() + "\n")
-
-
-def _load_decisions(site_dir: Path) -> list[DecisionRecord]:
-    path = site_dir / "decisions.jsonl"
-    if not path.exists():
-        return []
-    return [
-        DecisionRecord.model_validate_json(ln)
-        for ln in path.read_text(encoding="utf-8").splitlines()
-        if ln.strip()
-    ]
 
 
 def create_app(
@@ -92,96 +71,14 @@ def create_app(
         )
 
     async def list_sites(_request: Request) -> JSONResponse:
-        fb_map = _load_feedback_map(feedback_path)
-        manifests = {}
-        if config_dir.exists():
-            for yml in sorted(config_dir.glob("*.yaml")):
-                m = load_manifest(yml)
-                manifests[m.site_id] = m
-
-        sites_payload: list[dict[str, Any]] = []
-        site_ids = sorted(
-            set(manifests.keys())
-            | (
-                {p.name for p in output_dir.iterdir() if p.is_dir()}
-                if output_dir.exists()
-                else set()
-            )
-        )
-        for sid in site_ids:
-            m = manifests.get(sid)
-            sdir = output_dir / sid
-            decisions = _load_decisions(sdir)
-            audit = (
-                json.loads((sdir / "ingestion_audit.json").read_text(encoding="utf-8"))
-                if (sdir / "ingestion_audit.json").exists()
-                else None
-            )
-            ev_sum = (
-                json.loads((sdir / "eval_summary.json").read_text(encoding="utf-8"))
-                if (sdir / "eval_summary.json").exists()
-                else None
-            )
-            trace_df = _get_trace(sid)
-            mode_counts = (
-                trace_df["source_mode"].value_counts().to_dict() if trace_df is not None else {}
-            )
-            site_fb_count = sum(1 for d in decisions if d.decision_id in fb_map)
-
-            sites_payload.append(
-                {
-                    "site_id": sid,
-                    "display_name": m.display_name if m else sid,
-                    "csv_filename": m.csv_filename if m else "",
-                    "max_confidence_tier": m.max_confidence_tier.value if m else "LOW_RELATIVE",
-                    "has_tmr": m.has_tmr if m else False,
-                    "has_physics": (m.physics_config is not None) if m else False,
-                    "has_spatial_peers": (len(m.spatial_peers) > 0) if m else False,
-                    "has_telemetry": bool(m and m.telemetry_reboot_channel),
-                    "skip_benchmark": m.skip_benchmark if m else False,
-                    "calibration_end_timestamp": m.calibration_end_timestamp if m else "",
-                    "alarm_budget_per_week": m.alarm_budget_per_week if m else 2.0,
-                    "unverified_assumptions": m.unverified_assumptions if m else [],
-                    "decision_count": len(decisions),
-                    "auto_degrade_count": sum(
-                        1 for d in decisions if d.safety_route.value == "INFO_AUTO_DEGRADE"
-                    ),
-                    "fallback_count": sum(
-                        1 for d in decisions if d.safety_route.value == "FALLBACK_SAFE"
-                    ),
-                    "hitl_count": sum(
-                        1 for d in decisions if d.safety_route.value == "HITL_CONFIRM"
-                    ),
-                    "reviewed_count": site_fb_count,
-                    "source_mode_counts": mode_counts,
-                    "ingestion_audit": audit,
-                    "eval_summary": ev_sum,
-                }
-            )
-
-        return JSONResponse(
-            {
-                "sites": sites_payload,
-                "total_reviewed": len(fb_map),
-                "precision_disclaimer": PRECISION_DISCLAIMER,
-                "plc_write_enabled": False,
-            }
-        )
+        return JSONResponse(build_sites_payload(config_dir, output_dir, trace_loader=_get_trace))
 
     async def get_decisions(request: Request) -> JSONResponse:
         sid = request.path_params["site_id"]
         sdir = output_dir / sid
         if not sdir.exists():
             return JSONResponse({"error": f"Unknown site: {sid}"}, status_code=404)
-        fb_map = _load_feedback_map(feedback_path)
-        decisions = _load_decisions(sdir)
-        items = []
-        for d in decisions:
-            row = d.model_dump()
-            fb = fb_map.get(d.decision_id)
-            row["feedback"] = fb.model_dump() if fb else None
-            items.append(row)
-        return JSONResponse({"site_id": sid, "count": len(items), "decisions": items})
+        return JSONResponse(build_decisions_payload(sid, output_dir))
 
     async def get_trace(request: Request) -> JSONResponse:
         sid = request.path_params["site_id"]
@@ -210,7 +107,7 @@ def create_app(
         return JSONResponse({"site_id": sid, "count": len(clean), "rows": clean})
 
     async def list_feedback(_request: Request) -> JSONResponse:
-        fb_map = _load_feedback_map(feedback_path)
+        fb_map = load_feedback_map(feedback_path)
         return JSONResponse(
             {
                 "total_reviewed": len(fb_map),
@@ -232,7 +129,7 @@ def create_app(
             return JSONResponse({"error": str(exc)}, status_code=400)
 
         _append_feedback(feedback_path, rec)
-        fb_map = _load_feedback_map(feedback_path)
+        fb_map = load_feedback_map(feedback_path)
         return JSONResponse(
             {
                 "saved": rec.model_dump(),
@@ -242,7 +139,7 @@ def create_app(
         )
 
     async def export_feedback_csv(_request: Request) -> Response:
-        fb_map = _load_feedback_map(feedback_path)
+        fb_map = load_feedback_map(feedback_path)
         buf = io.StringIO()
         writer = csv.writer(buf)
         writer.writerow(["decision_id", "site_id", "reviewed_at", "verdict_code", "note"])

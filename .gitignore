@@ -18,6 +18,7 @@ build/
 # Frontend (Node / Vite / React)
 node_modules/
 console/dist/
+console/public/data/
 .vite/
 npm-debug.log*
 yarn-error.log*
@@ -31,6 +32,7 @@ yarn-error.log*
 # Environment, OS & IDE
 .env
 .env.*
+!console/.env.pages
 .DS_Store
 Thumbs.db
 .vscode/
