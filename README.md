@@ -7,6 +7,7 @@
 - **非技術同事 / 主管 / PM / 現場維運**：請見 [docs/PROJECT_BRIEF.md](./docs/PROJECT_BRIEF.md)（系統痛點、三種安全分流路線、7 場域能力與誠實限制、HITL 長期價值）。
 - **工程師 / 研究員 / 審計人員**：請見 [docs/TECHNICAL_GUIDE.md](./docs/TECHNICAL_GUIDE.md)（Pydantic 契約、端對端因果資料流、Stage A/B/C、Starlette API 與 React 控制台架構、20-seed 評測與驗證指令）。
 - **現場操作與數據判讀**：請見 [docs/USER_GUIDE.md](./docs/USER_GUIDE.md)（控制台日常 3 步驟與圖表判讀手冊）。
+- **全 7 場域實測分析與 Phase 2 主動預測維護規劃**：請見 [docs/analysis/PHASE1_ANALYSIS_AND_PHASE2_PLAN.md](./docs/analysis/PHASE1_ANALYSIS_AND_PHASE2_PLAN.md)（7 份 CSV 盤點表、Missingno／EDA／異常診斷／因果預測實測圖表、SCADA/I6 整合與 SaaS 升級路線圖）。
 
 > **精度與安全邊界聲明**：本系統**僅偵測相對歷史基線偏離，不保證絕對精度**；Phase 1 全面停用對實體設備／PLC 之自動寫入（`plc_write_enabled = False`），且不輸出無法量化之控制「幅度」欄位。
 
